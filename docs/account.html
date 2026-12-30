@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en" data-mode="gallery">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow">
+  <title>My Profile · Original Works</title><link rel="stylesheet" href="styles.css?v=3"><script type="module" src="account.js?v=4"></script>
+</head>
+<body>
+  <header class="site-header"><div class="shell header-inner"><a class="wordmark" href="index.html">Original Works</a><nav aria-label="Main navigation"><a href="collection.html">Shop art</a><a href="walk.html">Room preview</a><a href="index.html#faq">FAQ</a><a href="account.html" aria-current="page">My profile</a></nav></div></header>
+  <main class="shell account-page">
+    <h1>My profile</h1><p class="account-intro">Preview settings and favorites are saved in this browser.</p>
+    <div class="account-layout">
+      <form id="profile-form" class="account-panel">
+        <h2>Profile details</h2>
+        <div class="avatar-row"><img id="avatar-preview" alt="Profile photo preview" hidden><div><label for="avatar">Profile photo</label><input id="avatar" type="file" accept="image/jpeg,image/png,image/webp"><button id="remove-avatar" type="button" class="text-link text-button" hidden>Remove photo</button></div></div>
+        <label for="profile-name">Display name</label><input id="profile-name" maxlength="65" autocomplete="off">
+        <label for="birth-date">Birthday <span>(optional)</span></label><input id="birth-date" type="date">
+        <fieldset><legend>Art preferences</legend><div id="preferences"></div></fieldset>
+        <label for="frame-preference">Favorite frame finish</label><select id="frame-preference"></select>
+        <button type="submit" class="button button-olive">Save preferences</button><p id="profile-status" role="status"></p>
+      </form>
+      <section class="account-panel"><h2>Password &amp; security</h2><p>Password setup and reset will be available when customer sign-in opens.</p><button type="button" class="button button-dark" disabled>Change password</button></section>
+    </div>
+    <section class="profile-favorites" aria-labelledby="favor-title"><h2 id="favor-title">Favorite artworks</h2><div id="favorite-grid" class="collection-grid"></div></section>
+  </main>
+</body>
+</html>

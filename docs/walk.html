@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" data-mode="gallery">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Walk through the home · Original Works</title>
+<link rel="stylesheet" href="styles.css?v=3"><link rel="stylesheet" href="walk.css?v=4">
+<script type="module" src="walk.js?v=4"></script>
+</head>
+<body>
+<header class="site-header"><div class="shell header-inner"><a class="wordmark" href="index.html">Original Works</a><nav aria-label="Main navigation"><a href="collection.html">Shop art</a><a href="room.html">Quick room preview</a></nav></div></header>
+<main class="shell walk-page">
+  <div class="walk-heading"><h1>Walk through the home</h1><p>Find a wall for the art, or move the room around it.</p></div>
+  <div class="walk-workspace">
+    <div class="walk-main">
+      <div class="walk-toolbar" role="group" aria-label="Room mode">
+        <button type="button" id="explore" aria-pressed="true">Explore</button>
+        <button type="button" id="arrange" aria-pressed="false">Arrange</button>
+        <button type="button" id="expand">Full screen</button>
+      </div>
+      <div class="walk-stage" id="walk-stage"><canvas id="walk-canvas" tabindex="0" aria-label="Interactive home. Drag to look and use WASD or arrow keys to move."></canvas><p id="walk-message" role="status">Loading the rooms…</p></div>
+      <p class="walk-help" id="walk-help">Drag to look 360°. Use WASD or the arrow keys to walk. Q and E lower or raise the viewpoint.</p>
+      <div class="move-pad" aria-label="Walk controls"><button data-key="w" type="button">Forward</button><button data-key="a" type="button">Left</button><button data-key="s" type="button">Back</button><button data-key="d" type="button">Right</button></div>
+    </div>
+    <aside class="walk-panel">
+      <label>Go to room<select id="jump"><option value="living">Living room</option><option value="dining">Dining room</option><option value="library">Reading room</option></select></label>
+      <label>Light<select id="walk-light"><option value="daylight">Daylight</option><option value="overcast">Overcast</option><option value="evening">Evening</option></select></label>
+      <label>Painting<select id="walk-art"></select></label>
+      <label>Frame finish<select id="walk-frame"></select></label>
+      <button id="place-art" class="button button-olive" type="button">Place the painting</button>
+      <div id="arrange-controls" hidden>
+        <label>Object<select id="object-select"></select></label>
+        <div class="object-actions"><button id="left-turn" type="button">Rotate left</button><button id="right-turn" type="button">Rotate right</button></div>
+        <label id="elevation-label">Height <output id="height-value"></output><input type="range" id="height" min="0" max="2.95" step=".01"></label>
+      </div>
+      <button id="reset-view" class="text-button" type="button">Reset view</button>
+      <button id="reset-home" class="text-button" type="button">Reset furniture</button>
+    </aside>
+  </div>
+</main>
+</body>
+</html>

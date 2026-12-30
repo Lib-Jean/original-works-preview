@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en" data-mode="gallery">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Room Preview · Original Works</title>
+  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="room.css">
+  <script type="module" src="room.js?v=3"></script>
+  <script type="module" src="site.js?v=4"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="preview-bar">Artwork showcase</div>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="wordmark" href="index.html">Original Works</a>
+      <nav aria-label="Main navigation">
+        <a href="collection.html">Shop art</a>
+        <a href="room.html" aria-current="page">Room preview</a>
+        <a href="index.html#story">Our story</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="shell room-page">
+    <div class="room-intro">
+      <h1>See it in your space.</h1>
+      <p>Try an original painting in a 3D interior or on a photo of your own wall.</p>
+    </div>
+    <div class="room-workspace">
+      <div class="preview-column">
+        <div class="mode-bar">
+          <div class="mode-options" role="group" aria-label="Preview mode">
+            <button id="room-mode" type="button" aria-pressed="true">3D room</button>
+            <button id="photo-mode" type="button" aria-pressed="false">My room photo</button>
+          </div>
+          <button class="camera-distance" id="close-view" type="button" aria-pressed="false" hidden>Closer view</button>
+        </div>
+        <div class="room-stage" id="room-stage">
+          <div class="room-scene" id="room-scene">
+            <img class="rendered-room" id="rendered-room" alt="" hidden>
+            <canvas id="interior-canvas" class="interior-canvas" tabindex="0" aria-label="Interactive room. Use the arrow keys to move the painting." hidden></canvas>
+            <div class="scene-scale">
+              <div class="scene-lens">
+                <div class="scene-world">
+                  <div class="scene-wall"></div>
+                  <div class="scene-floor"></div>
+                  <div class="scene-wall-trim"></div>
+                  <div class="scene-light"></div>
+                  <div class="scene-rug"></div>
+                  <div class="room-furniture" id="room-furniture" aria-hidden="true"></div>
+                  <div class="wall-plane" id="wall-plane"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="photo-scene" id="photo-scene" hidden>
+            <div class="photo-prompt" id="photo-prompt">
+              <p>Choose a photo with a clear view of the wall.</p>
+              <label class="button button-olive photo-picker" for="room-photo" tabindex="0">Choose a room photo</label>
+              <small>Photos stay in this browser.</small>
+            </div>
+            <div class="photo-plane" id="photo-plane" hidden>
+              <img id="photo-background" alt="Your room">
+            </div>
+          </div>
+        </div>
+        <div class="stage-caption">
+          <p id="stage-help">Drag the painting or use the arrow keys to move it.</p>
+          <button class="reset-link" id="reset-position" type="button">Reset placement</button>
+        </div>
+        <p class="screen-reader-only" id="preview-status" role="status"></p>
+      </div>
+      <form class="room-controls" id="room-controls">
+        <div class="control">
+          <label for="artwork-select">Painting</label>
+          <select id="artwork-select" disabled></select>
+          <p class="control-note" id="canvas-size"></p>
+        </div>
+        <div class="control" id="room-control">
+          <label for="scene-select">Room</label>
+          <select id="scene-select">
+            <option value="living">American living room</option>
+            <option value="dining">Dining room</option>
+            <option value="bedroom">Bedroom</option>
+            <option value="entry">Entryway</option>
+            <option value="study">Study</option>
+          </select>
+        </div>
+        <div class="control" id="photo-control" hidden>
+          <label class="upload-link" for="room-photo">Choose or replace photo</label>
+          <input id="room-photo" type="file" accept="image/*">
+          <p class="control-note" id="photo-message">Select a photo to place the artwork on your wall.</p>
+        </div>
+        <div class="control-pair" id="room-finishes">
+          <div class="control">
+            <label for="wall-select">Wall finish</label>
+            <select id="wall-select">
+              <option value="ivory">Warm ivory</option>
+              <option value="linen">Linen beige</option>
+              <option value="olive">Muted olive</option>
+              <option value="clay">Soft clay</option>
+            </select>
+          </div>
+          <div class="control">
+            <label for="light-select">Light</label>
+            <select id="light-select">
+              <option value="daylight">Daylight</option>
+              <option value="overcast">Overcast</option>
+              <option value="evening">Evening</option>
+            </select>
+          </div>
+        </div>
+        <div class="control">
+          <label for="frame-select">Frame preview</label>
+          <select id="frame-select"></select>
+          <div class="frame-swatches" id="frame-swatches" role="group" aria-label="Preview frame colors"></div>
+        </div>
+        <div class="control-pair adjustment-row">
+          <div class="control">
+            <label for="size-input">Scale <output id="size-value" for="size-input">100%</output></label>
+            <input id="size-input" type="range" min="35" max="175" value="100">
+          </div>
+          <div class="control">
+            <label for="angle-input"><span id="angle-label">View angle</span> <output id="angle-value" for="angle-input">0°</output></label>
+            <input id="angle-input" type="range" min="-27" max="27" value="0">
+          </div>
+        </div>
+        <div class="control-pair" id="photo-angles" hidden>
+          <div class="control">
+            <label for="tilt-input">Vertical tilt <output id="tilt-value" for="tilt-input">0°</output></label>
+            <input id="tilt-input" type="range" min="-35" max="35" value="0">
+          </div>
+          <div class="control">
+            <label for="roll-input">Rotate <output id="roll-value" for="roll-input">0°</output></label>
+            <input id="roll-input" type="range" min="-45" max="45" value="0">
+          </div>
+        </div>
+        <p class="control-note room-disclaimer">Frame colors here are for styling. Check the artwork listing for the included frame and dimensions.</p>
+        <div class="room-action-links"><a class="text-link" id="room-product-link" href="collection.html">Artwork details</a><a class="text-link" id="room-reframe-link" href="collection.html">Ask about this finish</a></div>
+      </form>
+    </div>
+  </main>
+</body>
+</html>
