@@ -1,10 +1,8 @@
-import { buildInterior, lighting } from './room-interiors.js';
+import { buildInterior, interiors, lighting } from './room-interiors.js?v=2';
 import { frameFinishes } from './frames.js';
-import { interiorCamera, roomZoom } from './room-camera.js';
-import { createLivingView } from './living-view.js';
+import { interiorCamera, roomZoom } from './room-camera.js?v=2';
 
 const backWall = .06;
-const wallBounds = { left: -2.02, right: 2.04, top: 2.93, bottom: .92 };
 const ground = [0, 1, 0];
 const radians = (degrees) => degrees * Math.PI / 180;
 const subtract = (a, b) => a.map((v, i) => v - b[i]);
@@ -93,6 +91,30 @@ function revolution(profile, segments = 32) {
   return data;
 }
 
+function duvetGeometry() {
+  const vertices = [];
+  function point(u, v) {
+    const x = u - .5;
+    const z = v - .5;
+    const hem = Math.max(Math.abs(x) / .49, v / 1.04);
+    const fold = Math.max(0, Math.min(1, (hem - .75) / .25));
+    const ripple = Math.sin(u * 48.0 + v * 8.0) * .030 + Math.cos(v * 24.0 + u * 8.0) * .024;
+    return [x + ripple * fold * .37, .49 - .89 * fold ** 1.75 + ripple * (.35 + fold), z - ripple * fold * .55];
+  }
+  function vertex(u, v) {
+    const p = point(u, v);
+    const tangent = subtract(point(u+.001, v), point(u-.001, v));
+    const along = subtract(point(u, v+.001), point(u, v-.001));
+    vertices.push(...p, ...unit(cross(along, tangent)), u, v);
+  }
+  for (let x = 0; x < 34; x++) for (let y = 0; y < 28; y++) {
+    const [u, v, nextU, nextV] = [x/34, y/28, (x+1)/34, (y+1)/28];
+    vertex(u,v); vertex(nextU,v); vertex(nextU,nextV);
+    vertex(u,v); vertex(nextU,nextV); vertex(u,nextV);
+  }
+  return vertices;
+}
+
 const sphereProfile = Array.from({ length: 17 }, (_, i) => {
   const angle = i * Math.PI / 16;
   return [Math.sin(angle) * .5, -Math.cos(angle) * .5];
@@ -127,8 +149,8 @@ in vec3 point, surface, objectPoint, objectNormal;
 in vec2 uv;
 in vec4 lightMap;
 uniform sampler2D shadowMap, artMap, oakMap, oakNormal, linenMap, linenNormal, modelNormal;
-uniform vec3 color, sunColor, sunDirection, eye;
-uniform float ambient, daylight, emission, detail, walkMode, surfaceMaps;
+uniform vec3 color, sunColor, sunDirection, eye, roomWindow, roomLamp, roomShell;
+uniform float ambient, daylight, emission, detail, walkMode, surfaceMaps, shadowBlur;
 uniform int material;
 out vec4 pixel;
 
@@ -141,7 +163,7 @@ float noise(vec2 p) {
 float shadow(vec3 normal) {
   vec3 coords = lightMap.xyz / lightMap.w * .5 + .5;
   if (any(lessThan(coords, vec3(0.))) || any(greaterThan(coords, vec3(1.)))) return 1.;
-  vec2 stepSize = 2.6 / vec2(textureSize(shadowMap, 0));
+  vec2 stepSize = shadowBlur / vec2(textureSize(shadowMap, 0));
   float bias = mix(.0019, .00055, max(0., dot(normal,sunDirection)));
   float light = 0.;
   for (int x = -1; x < 2; x++) for (int y = -1; y < 2; y++) {
@@ -185,7 +207,7 @@ void main() {
     rough = .015;
   }
   if (material == 5) {
-    base *= .9 + .08*noise(grain*15.) + .05*sin(uv.y*140.);
+    base *= .91 + .07*noise(grain*19.) + .12*sin(uv.x*270.) * smoothstep(.07,.44,uv.y);
     rough = .035;
   }
   if (material == 6) {
@@ -216,7 +238,7 @@ void main() {
     base = mix(base, vec3(.47,.32,.18), petals*.52+curls*.07);
     base *= .81 + noise(grain*75.)*.34;
   }
-  if (walkMode > .5 && surfaceMaps > .5) {
+  if (surfaceMaps > .5) {
     vec3 axis = abs(objectNormal);
     vec2 local = axis.y > .7 ? objectPoint.xz : (axis.z > .5 ? objectPoint.xy : objectPoint.zy);
     if (material == 1 || material == 10) {
@@ -234,19 +256,61 @@ void main() {
       if (material == 11) base *= .65+.35*smoothstep(-.22,.23,cos(local.x*95.));
     }
   }
+  if (material == 15 || material == 16 || material == 17) {
+    vec2 threads = grain * vec2(173., 139.);
+    float fibers = sin(threads.x) * cos(threads.y);
+    base *= .94 + .06 * fibers + .11 * noise(threads * .16);
+    if (material == 15 && abs(normal.y) > .62) {
+      float boundary = max(abs(uv.x-.5),abs(uv.y-.5));
+      base = mix(base,base*vec3(.41,.43,.44),smoothstep(.473,.480,boundary));
+    }
+    if (material == 16) {
+      float basket = sin(grain.x * 158. + 1.7*cos(grain.y * 122.));
+      base *= .80 + basket*.13 + noise(grain*42.)*.16;
+    }
+    if (material == 17 && abs(normal.y) > .62) {
+      float stripe = step(.60,fract(objectPoint.z*4.4+.15));
+      float checker = step(.50,fract(objectPoint.x*1.25));
+      base = mix(base, base * vec3(.42,.72,.95), stripe*.71+checker*.18);
+    }
+    rough = .025;
+  }
+  if (material == 18) {
+    float glassGlow = max(0.,1.-length(uv-vec2(.16,.91)));
+    base *= .56 + glassGlow*.46;
+    rough = .24;
+  }
+  if (material == 19) {
+    base *= mix(vec3(.83,.87,.97),vec3(1.12,1.05,.96),(1.-smoothstep(.4,3.9,point.y)));
+  }
   float floorShade = smoothstep(-.08,.65,point.y);
   float sideShade = smoothstep(0.,1.6,point.x+3.13);
   float backShade = smoothstep(-.1,1.18,point.z);
   float enclosure = (.77 + .2*floorShade) * (.94 + .06*sideShade) * (.93 + .07*backShade);
+  if (walkMode < .5 && point.z <= roomShell.z && abs(point.x) <= roomShell.x+.10) {
+    float sideContact = smoothstep(-.19,.51,roomShell.x-abs(point.x));
+    float backContact = smoothstep(-.16,.65,point.z);
+    float ceilingContact = smoothstep(-.14,.61,roomShell.y-point.y);
+    float corner = .62 + .38 * min(sideContact, backContact);
+    enclosure = (.87 + .13 * floorShade) * (.82 + .18 * ceilingContact) * corner;
+  }
   float diffuse = max(0.,dot(normal,sunDirection));
   float light = shadow(normal);
   vec3 halfway = normalize(normalize(eye-point)+sunDirection);
   float highlight = pow(max(0.,dot(normal,halfway)), 22.) * rough;
   vec3 outputColor = base * (ambient * enclosure * (.82 + .18*normal.y) + light*diffuse*daylight*sunColor);
   outputColor += highlight*light*daylight*sunColor + emission*base;
-  vec2 lamp = point.xz - vec2(1.45,2.15);
-  float glow = (1. - smoothstep(.1,4.8,length(lamp))) * max(0.,1.-abs(point.y-2.)*.65);
-  outputColor += glow * detail * base * vec3(.95,.60,.29);
+  if (walkMode < .5) {
+    vec3 windowRay = roomWindow - point;
+    float facing = .17 + .83 * max(0.,dot(normal, normalize(windowRay)));
+    float bounce = (.27 + .73 * smoothstep(.0, 1.,normal.y)) * (1. - smoothstep(.2,6.5,length(windowRay)));
+    outputColor += base * (facing*.62 + bounce*.38) * daylight * vec3(.19,.20,.23);
+    outputColor += base * lampFalloff(roomLamp, normal) * (.075 + detail * 1.38) * vec3(1.,.70,.42);
+  } else {
+    vec2 lamp = point.xz - vec2(1.45,2.15);
+    float glow = (1. - smoothstep(.1,4.8,length(lamp))) * max(0.,1.-abs(point.y-2.)*.65);
+    outputColor += glow * detail * base * vec3(.95,.60,.29);
+  }
   if (walkMode > .5) {
     float windowFill = (1.-smoothstep(.0,8.,abs(point.x+4.))) * (.30+.70*max(0.,-normal.x));
     float lamps = lampFalloff(vec3(-3.53,1.5,5.45), normal) + lampFalloff(vec3(6.18,2.46,3.54),normal)
@@ -254,6 +318,7 @@ void main() {
     outputColor += windowFill * daylight * base * vec3(.15,.19,.25);
     outputColor += (.10+.67*detail)*lamps * base * vec3(1.,.70,.38);
   }
+  if (walkMode < .5) outputColor /= 1. + max(vec3(0.),outputColor-.67)*.42;
   pixel = vec4(pow(max(outputColor,0.), vec3(1./2.2)),1.);
 }`;
 
@@ -301,7 +366,7 @@ export function createInteriorRenderer(canvas) {
     void main(){gl_Position = sun * model * vec4(position,1.);}`,
   '#version 300 es\nprecision highp float;\nvoid main(){}');
   const uniforms = Object.fromEntries(
-    'model camera sun color sunColor sunDirection eye ambient daylight emission detail material shadowMap artMap walkMode surfaceMaps oakMap oakNormal linenMap linenNormal modelNormal'.split(' ')
+    'model camera sun color sunColor sunDirection eye roomWindow roomLamp roomShell ambient daylight emission detail material shadowMap artMap walkMode surfaceMaps shadowBlur oakMap oakNormal linenMap linenNormal modelNormal'.split(' ')
       .map((name) => [name, gl.getUniformLocation(main, name)]));
   const depthSun = gl.getUniformLocation(depth, 'sun');
   const depthModel = gl.getUniformLocation(depth, 'model');
@@ -314,9 +379,11 @@ export function createInteriorRenderer(canvas) {
     cup: buffer(gl, revolution([[.03,-.5],[.30,-.5],[.43,-.33],[.5,.45],[.48,.5],[.43,.49],[.39,.42],[.31,-.28],[.02,-.31]])),
     handle: buffer(gl, revolution([[.25,-.5],[.40,-.36],[.48,-.06],[.43,.29],[.25,.48],[.14,.41],[.29,.22],[.34,-.06],[.29,-.25],[.17,-.42]])),
     shade: buffer(gl, revolution(shadeProfile, 36)),
+    coneShade: buffer(gl, revolution([[.44,-.50],[.50,-.48],[.49,-.38],[.20,.49],[.18,.50],[.156,.49]], 48)),
+    duvet: buffer(gl, duvetGeometry()),
     artwork: buffer(gl, front),
   };
-  const depthSize = Math.min(1536, gl.getParameter(gl.MAX_TEXTURE_SIZE));
+  const depthSize = Math.min(2048, gl.getParameter(gl.MAX_TEXTURE_SIZE));
   const shadowTexture = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, shadowTexture);
   gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, depthSize, depthSize);
@@ -349,13 +416,9 @@ export function createInteriorRenderer(canvas) {
   let raf;
   let camera;
   let layout;
-  let livingView;
   let detailShadowDirty = false;
-  try {
-    livingView = createLivingView(gl, requestDraw);
-  } catch (error) {
-    console.warn('The detailed living room is unavailable.', error);
-  }
+  let shadowState;
+  let loadedModels = false;
 
   function loadMaterials() {
     for (const slot of materials) {
@@ -372,6 +435,11 @@ export function createInteriorRenderer(canvas) {
       };
       image.src = 'assets/materials/' + slot.filename;
     }
+  }
+
+  function loadModels() {
+    if (loadedModels) return;
+    loadedModels = true;
     for (const name of ['chair', 'sofa']) {
       const base = 'assets/materials/' + name;
       const color = loadArt(base + '-color.jpg');
@@ -396,9 +464,15 @@ export function createInteriorRenderer(canvas) {
       const tangent = Math.tan(radians(31));
       return { eye, aim, tangent, aspect, transform: multiply(perspective(tangent, aspect, .045, 33), viewMatrix(eye, aim)) };
     }
-    const keepingCamera = settings.room === 'living' || settings.rendered;
-    const { eye, aim, verticalFov } = interiorCamera(settings.angle, settings.close && !keepingCamera);
-    const zoom = keepingCamera && settings.close ? roomZoom : 1;
+    const scene = interiors[settings.room];
+    const { eye, aim, verticalFov } = interiorCamera(settings.angle, false, scene.camera);
+    const zoom = settings.close ? roomZoom : 1;
+    if (settings.close) {
+      const { left, right, top, bottom } = scene.artWall;
+      aim[0] = left + scene.artPosition.x * .01 * (right - left);
+      aim[1] = top - scene.artPosition.y * .01 * (top - bottom);
+      aim[2] = backWall;
+    }
     const tangent = Math.tan(radians(verticalFov / 2)) / zoom;
     return { eye, aim, tangent, aspect, transform: multiply(perspective(tangent, aspect, .07, 25), viewMatrix(eye, aim)) };
   }
@@ -431,7 +505,7 @@ export function createInteriorRenderer(canvas) {
     }
     if (!settings.art) return [];
     const [width, height] = settings.dimensions.map((v) => v * .01 * settings.scale);
-    const { left, right, top, bottom } = wallBounds;
+    const { left, right, top, bottom } = interiors[settings.room].artWall;
     const x = left + settings.position.x * .01 * (right - left);
     const y = top - settings.position.y * .01 * (top - bottom);
     return mountArt([x, y, backWall], 0, width, height, settings.art.image, settings.frame);
@@ -456,8 +530,9 @@ export function createInteriorRenderer(canvas) {
     if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
     camera = inCamera(rect);
     const light = lighting[settings.light];
-    const position = light.position;
-    const aim = settings.walk ? [1.6, .72, 4.6] : [-.25, .72, 1.8];
+    const scene = interiors[settings.room];
+    const position = settings.walk ? light.position : scene.sun;
+    const aim = settings.walk ? [1.6, .72, 4.6] : [0, .76, 1.82];
     const sun = multiply(orthographic(settings.walk ? 9.6 : 6.8, 1, 23), viewMatrix(position, aim));
     const modelReady = (name) => meshes[name] && detailModels.get(name)?.color.ready && detailModels.get(name)?.normal.ready;
     const objects = [...geometry, ...hangingArt()]
@@ -467,28 +542,29 @@ export function createInteriorRenderer(canvas) {
         ...(item.detailModel ? { slot: detailModels.get(item.detailModel).color, normalMap: detailModels.get(item.detailModel).normal } : {}),
       }));
 
-    if (!settings.walk || settings.walk.updateShadows || detailShadowDirty) {
-    detailShadowDirty = false;
-    gl.bindFramebuffer(gl.FRAMEBUFFER, shadowPass);
-    gl.viewport(0, 0, depthSize, depthSize);
-    gl.clear(gl.DEPTH_BUFFER_BIT);
-    gl.useProgram(depth);
-    gl.uniformMatrix4fv(depthSun, false, sun);
-    for (const object of objects) {
-      if (object.cast === false) continue;
-      gl.bindVertexArray(object.mesh.vao);
-      gl.uniformMatrix4fv(depthModel, false, object.model);
-      gl.drawArrays(gl.TRIANGLES, 0, object.mesh.count);
-    }
+    const currentShadow = settings.walk ? roomKey : [
+      roomKey, settings.art?.id, settings.scale, settings.position.x, settings.position.y,
+    ].join('/');
+    if (shadowState !== currentShadow || settings.walk?.updateShadows || detailShadowDirty) {
+      shadowState = currentShadow;
+      detailShadowDirty = false;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, shadowPass);
+      gl.viewport(0, 0, depthSize, depthSize);
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      gl.useProgram(depth);
+      gl.uniformMatrix4fv(depthSun, false, sun);
+      for (const object of objects) {
+        if (object.cast === false) continue;
+        gl.bindVertexArray(object.mesh.vao);
+        gl.uniformMatrix4fv(depthModel, false, object.model);
+        gl.drawArrays(gl.TRIANGLES, 0, object.mesh.count);
+      }
     }
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, width, height);
-    const isLiving = settings.room === 'living';
-    if (settings.rendered || isLiving) gl.clearColor(0, 0, 0, 0);
-    else gl.clearColor(.62, .61, .55, 1);
+    gl.clearColor(.62, .61, .55, 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    const detailed = isLiving && livingView?.draw(settings, camera.transform);
     gl.useProgram(main);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, shadowTexture);
@@ -500,7 +576,7 @@ export function createInteriorRenderer(canvas) {
     gl.activeTexture(gl.TEXTURE6);
     gl.bindTexture(gl.TEXTURE_2D, blankArt);
     gl.uniform1f(uniforms.walkMode, settings.walk ? 1 : 0);
-    const materialReady = settings.walk && materials.every((slot) => slot.ready);
+    const materialReady = materials.every((slot) => slot.ready);
     gl.uniform1f(uniforms.surfaceMaps, materialReady ? 1 : 0);
     for (const slot of materials) {
       gl.activeTexture(gl.TEXTURE0 + slot.unit);
@@ -514,12 +590,15 @@ export function createInteriorRenderer(canvas) {
     gl.uniform3fv(uniforms.sunDirection, unit(subtract(position, aim)));
     gl.uniform1f(uniforms.ambient, light.ambient);
     gl.uniform1f(uniforms.daylight, light.intensity);
-    gl.uniform1f(uniforms.detail, light.glow);
+    gl.uniform1f(uniforms.detail, light.glow * (scene?.glow ?? 1));
+    gl.uniform1f(uniforms.shadowBlur, settings.light === 'overcast' ? 6.2 : 2.7);
+    if (scene) {
+      gl.uniform3fv(uniforms.roomWindow, scene.window);
+      gl.uniform3fv(uniforms.roomLamp, scene.lamp);
+      gl.uniform3fv(uniforms.roomShell, [scene.width / 2, scene.ceiling, scene.depth]);
+    }
     let bound = null;
-    if (settings.rendered && !isLiving) gl.colorMask(false, false, false, false);
-    for (const [index, object] of objects.entries()) {
-      if ((detailed || isLiving && settings.rendered) && index < geometry.length) continue;
-      if (settings.rendered && index === geometry.length) gl.colorMask(true, true, true, true);
+    for (const object of objects) {
       gl.bindVertexArray(object.mesh.vao);
       gl.uniformMatrix4fv(uniforms.model, false, object.model);
       gl.uniform3fv(uniforms.color, object.rgb ?? linear(object.color));
@@ -536,16 +615,17 @@ export function createInteriorRenderer(canvas) {
       }
       gl.drawArrays(gl.TRIANGLES, 0, object.mesh.count);
     }
-    gl.colorMask(true, true, true, true);
   }
 
   function requestDraw() {
     if (!raf) raf = requestAnimationFrame(draw);
   }
 
+  loadMaterials();
+
   return {
     render(next) {
-      if (next.walk && !settings?.walk) loadMaterials();
+      if (next.walk) loadModels();
       settings = next;
       const key = [next.room, next.wall, next.light].join('/');
       if (key !== roomKey || next.walk?.geometry !== layout) {
@@ -569,9 +649,10 @@ export function createInteriorRenderer(canvas) {
       const distance = (backWall - camera.eye[2]) / direction[2];
       const planeX = camera.eye[0] + direction[0] * distance;
       const planeY = camera.eye[1] + direction[1] * distance;
+      const { left, right: wallRight, top, bottom } = interiors[settings.room].artWall;
       return {
-        x: 100 * (planeX - wallBounds.left) / (wallBounds.right - wallBounds.left),
-        y: 100 * (wallBounds.top - planeY) / (wallBounds.top - wallBounds.bottom),
+        x: 100 * (planeX - left) / (wallRight - left),
+        y: 100 * (top - planeY) / (top - bottom),
       };
     },
     ray(clientX, clientY) {

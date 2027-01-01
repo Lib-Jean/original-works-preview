@@ -6,8 +6,8 @@
   <meta name="robots" content="noindex,nofollow">
   <title>Room Preview · Morrow &amp; Umber</title>
   <link rel="stylesheet" href="styles.css?v=6">
-  <link rel="stylesheet" href="room.css">
-  <script type="module" src="room.js?v=8"></script>
+  <link rel="stylesheet" href="room.css?v=2">
+  <script type="module" src="room.js?v=9"></script>
   <script type="module" src="site.js?v=7"></script>
 </head>
 <body>
@@ -39,21 +39,8 @@
         </div>
         <div class="room-stage" id="room-stage">
           <div class="room-scene" id="room-scene">
-            <img class="rendered-room" id="rendered-room" alt="" hidden>
             <canvas id="interior-canvas" class="interior-canvas" tabindex="0" aria-label="Interactive room. Use the arrow keys to move the painting." hidden></canvas>
-            <div class="scene-scale">
-              <div class="scene-lens">
-                <div class="scene-world">
-                  <div class="scene-wall"></div>
-                  <div class="scene-floor"></div>
-                  <div class="scene-wall-trim"></div>
-                  <div class="scene-light"></div>
-                  <div class="scene-rug"></div>
-                  <div class="room-furniture" id="room-furniture" aria-hidden="true"></div>
-                  <div class="wall-plane" id="wall-plane"></div>
-                </div>
-              </div>
-            </div>
+            <p id="room-unavailable" class="room-unavailable" hidden>Live 3D needs WebGL 2. You can still try the painting in My room photo.</p>
           </div>
           <div class="photo-scene" id="photo-scene" hidden>
             <div class="photo-prompt" id="photo-prompt">
@@ -81,7 +68,6 @@
         <div class="control" id="room-control">
           <label for="scene-select">Room</label>
           <select id="scene-select">
-            <option value="living">American living room</option>
             <option value="dining">Dining room</option>
             <option value="bedroom">Bedroom</option>
             <option value="entry">Entryway</option>
@@ -124,7 +110,7 @@
           </div>
           <div class="control">
             <label for="angle-input"><span id="angle-label">View angle</span> <output id="angle-value" for="angle-input">0°</output></label>
-            <input id="angle-input" type="range" min="-27" max="27" value="0">
+            <input id="angle-input" type="range" min="-38" max="38" value="0">
           </div>
         </div>
         <div class="control-pair" id="photo-angles" hidden>

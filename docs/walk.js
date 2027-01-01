@@ -1,4 +1,4 @@
-import { createInteriorRenderer } from './room-renderer.js?v=3';
+import { createInteriorRenderer } from './room-renderer.js?v=4';
 import { homeLayout } from './walk-layout.js?v=4';
 import { getProducts } from './catalog.js?v=4';
 import { visibility } from './review-store.js?v=2';

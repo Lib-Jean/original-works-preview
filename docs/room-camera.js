@@ -9,8 +9,16 @@ export function livingFrameKey(angle, light) {
   return 'living-' + (angle < 0 ? 'm' + Math.abs(angle) : 'p' + angle) + (light ? '-' + light : '');
 }
 
-export function interiorCamera(degrees, close) {
+export function interiorCamera(degrees, close, room) {
   const angle = degrees * Math.PI / 180;
+  if (room) {
+    const { distance, sweep, height, aimX, aimY, aimZ, fov } = room;
+    return {
+      eye: [aimX + sweep * Math.sin(angle) / Math.sin(Math.PI / 4), height, distance - .38 * (1 - Math.cos(angle))],
+      aim: [aimX, aimY, aimZ],
+      verticalFov: fov,
+    };
+  }
   return {
     eye: close
       ? [3.11 * Math.sin(angle), 1.92, 3.27 - Math.abs(angle) * .32]
