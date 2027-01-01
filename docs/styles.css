@@ -107,6 +107,7 @@
 .favorite-card a { display: grid; gap: 6px; text-decoration: none; }
 .favorite-card img { width: 100%; height: 240px; object-fit: contain; background: var(--oat); }
 .favorite-card button { justify-self: start; }
+.product-supplemental .framed-photo img { object-fit: contain; }
 @media (max-width: 720px) {
   .service-grid { grid-template-columns: repeat(2, 1fr); }
   .home-faq, .account-layout { grid-template-columns: 1fr; }

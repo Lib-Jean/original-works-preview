@@ -137,6 +137,7 @@ async function renderProduct() {
     }).slice(0, 3);
     const variants = group?.available.length > 1 ? `<section class="series-selection" aria-label="Choose the exact original"><h2>Choose your original</h2><p>${seriesNote}</p><p><strong>${group.available.length} catalogued originals</strong> · Stock to be checked before orders open</p><details><summary>Ask for photos before ordering</summary><p>Copy this request to share with the shop.</p><textarea readonly rows="2" aria-label="Artwork photo request">Please send the original, full-resolution photos of ${esc(selected.title_en)} (${esc(skuFor(selected.id))}) before I order.</textarea></details><div class="series-options">${group.available.map((unit) => `<a href="${productUrl(unit.id)}" ${unit.id === selected.id ? 'aria-current="page"' : ''}><img src="${esc(unit.thumb)}" alt=""><span>${esc(unit.title_en)}</span></a>`).join('')}</div></section>` : '';
     const figures = [
+      selected.framed_photo && `<figure class="framed-photo"><a href="${esc(selected.framed_photo)}" target="_blank" rel="noopener"><img src="${esc(selected.framed_photo)}" alt="${esc(selected.title_en)} shown with its physical frame" loading="lazy"></a><figcaption>${esc(selected.framed_photo_caption || 'Photograph of the framed original')}</figcaption></figure>`,
       selected.detail_image && `<figure><img src="${esc(selected.detail_image)}" alt="Paint detail" loading="lazy"><figcaption>Paint detail</figcaption></figure>`,
       selected.scene_image && `<figure><img src="${esc(selected.scene_image)}" alt="Styling concept" loading="lazy"><figcaption>Styling concept</figcaption></figure>`,
     ].filter(Boolean);
@@ -159,6 +160,8 @@ async function renderProduct() {
             <div><dt>Artwork</dt><dd>${esc(selected.material || 'Original painting')}</dd></div>
             <div><dt>Canvas dimensions</dt><dd>${dimensions(selected.painting_size_cm)}</dd></div>
             <div><dt>Framed dimensions</dt><dd>${dimensions(selected.frame_size_cm)}</dd></div>
+            <div><dt>Framed weight</dt><dd>${selected.framed_weight ? esc(selected.framed_weight) : absent}</dd></div>
+            <div><dt>Shipping box dimensions</dt><dd>${dimensions(selected.package_dimensions_cm)}</dd></div>
             <div><dt>Packed weight</dt><dd>${selected.package_weight ? esc(selected.package_weight) : absent}</dd></div>
             <div><dt>Shipping</dt><dd>${selected.shipping_price_usd != null ? usd(selected.shipping_price_usd) : absent}</dd></div>
             <div><dt>Frame included</dt><dd>Existing frame</dd></div>
@@ -169,7 +172,7 @@ async function renderProduct() {
         </div>
       </div>
       <div class="product-terms">
-        <details open><summary>Included frame</summary><p>Each original comes with its existing frame. Frame colors in the room preview are styling suggestions. The finish, material and outside dimensions of the included frame will be confirmed for each work.</p>
+        <details open><summary>Included frame</summary><p>Each original comes with its existing frame. Frame colors in the room preview are styling suggestions. ${selected.framed_photo ? 'See the photograph of the framed original above.' : 'Ask for a photo of the included frame before ordering.'}</p>
         ${selected.room_pairing ? '<p>' + esc(selected.room_pairing) + '</p>' : ''}</details>
         <details id="reframe"><summary>Reframing quote</summary>
           <p>Choose a finish for a quote. Price and dispatch time depend on the frame material and the measured artwork.</p>
