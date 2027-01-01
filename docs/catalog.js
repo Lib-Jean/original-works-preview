@@ -8,7 +8,7 @@ export const categories = {
 
 let catalogPromise;
 export function getProducts() {
-  catalogPromise ??= fetch('products.json?v=4', { cache: 'no-cache' }).then(async (response) => {
+  catalogPromise ??= fetch('products.json?v=5', { cache: 'no-cache' }).then(async (response) => {
     if (!response.ok) throw new Error('The artwork list could not be loaded.');
     return (await response.json()).products;
   });

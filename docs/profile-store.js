@@ -15,4 +15,12 @@ export function toggleFavorite(id) {
   if (saved.has(id)) saved.delete(id);
   else saved.add(id);
   localStorage.setItem(favoritesKey, JSON.stringify([...saved]));
+  window.dispatchEvent(new Event('original-works-favorites-change'));
+}
+
+export function onFavoritesChange(update) {
+  window.addEventListener('original-works-favorites-change', update);
+  window.addEventListener('storage', ({ key }) => {
+    if (key === favoritesKey || key === null) update();
+  });
 }

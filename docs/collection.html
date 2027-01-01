@@ -2,21 +2,31 @@
 <html lang="en" data-mode="gallery">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow">
-  <title>Shop Art · Original Works</title><link rel="stylesheet" href="styles.css?v=3"><script type="module" src="site.js?v=4"></script>
+  <title>Shop Art · Morrow &amp; Umber</title><link rel="stylesheet" href="styles.css?v=6"><script type="module" src="site.js?v=7"></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a><div class="preview-bar">Artwork showcase</div>
-  <header class="site-header"><div class="shell header-inner"><a class="wordmark" href="index.html">Original Works</a><nav aria-label="Main navigation"><a href="collection.html" aria-current="page">Shop art</a><a href="room.html">Room preview</a><a href="index.html#faq">FAQ</a><a href="account.html">My profile</a></nav></div></header>
+  <a class="skip-link" href="#main">Skip to content</a><div class="preview-bar">Artwork showcase · Ordering preview</div>
+  <header class="site-header"><div class="shell header-inner"><a class="wordmark" href="index.html">Morrow &amp; Umber</a><nav aria-label="Main navigation"><a href="collection.html" aria-current="page">Shop art</a><a href="room.html">Room preview</a><a href="index.html#faq">FAQ</a><a href="account.html">My profile</a></nav><a class="cart-nav" href="cart.html">Cart <span data-cart-count>0</span></a></div></header>
   <main id="main" class="shell catalog-page">
-    <div class="page-heading"><h1>Original paintings</h1><p>Explore by subject. Each work comes with its existing frame.</p></div>
-    <div class="catalog-tools">
-      <div class="filter-row" id="category-filters" role="group" aria-label="Filter artworks"></div>
-      <label class="catalog-search"><span class="sr-only">Search artworks</span><input type="search" id="collection-search" placeholder="Search artworks"></label>
+    <div class="page-heading"><h1>Original paintings</h1><p>Browse by subject, style, color, or size.</p></div>
+    <div class="catalog-tools" id="catalog-tools">
+      <div class="catalog-facets">
+        <label>Subject<select id="filter-category"></select></label>
+        <label>Style<select id="filter-style"></select></label>
+        <label>Color<select id="filter-color"></select></label>
+        <label>Size<select id="filter-size"></select></label>
+        <label>Sort by<select id="catalog-sort"></select></label>
+      </div>
+      <div class="catalog-search-row">
+        <label class="catalog-search"><span class="sr-only">Search artworks</span><input type="search" id="collection-search" placeholder="Search artworks"></label>
+        <label class="favorite-filter"><input id="only-favorites" type="checkbox"> Favorites only</label>
+        <button id="clear-filters" class="text-link text-button" type="button">Clear filters</button>
+      </div>
     </div>
     <p class="collection-count" id="result-count" role="status"></p>
     <div id="collection-grid" class="collection-grid"></div>
     <button id="show-more" class="button button-dark catalog-more" type="button" hidden>Show more work</button>
   </main>
-  <footer class="site-footer"><div class="shell footer-inner"><div><strong>Original Works</strong><p>Original paintings offered on authorized consignment.</p></div><div><a href="policies.html">Shipping & returns</a><a href="index.html#story">Our story</a></div></div></footer>
+  <footer class="site-footer"><div class="shell footer-inner"><div><strong>Morrow &amp; Umber</strong><p>Original paintings offered on authorized consignment.</p></div><div><a href="policies.html">Shipping & returns</a><a href="index.html#story">Our story</a></div></div></footer>
 </body>
 </html>

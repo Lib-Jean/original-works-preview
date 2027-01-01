@@ -446,7 +446,7 @@ new ResizeObserver(sizeStage).observe(stage);
 const startingRoom = data.get('scene');
 if (Object.hasOwn(rooms, startingRoom)) sceneSelect.value = startingRoom;
 setScene();
-setMode('room');
+setMode(data.get('mode') === 'photo' ? 'photo' : 'room');
 try {
   const [catalog, include] = await Promise.all([getProducts(), visibility()]);
   products = catalog.filter((item) => include(item) || item.id === data.get('artwork'));

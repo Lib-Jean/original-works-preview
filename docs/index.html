@@ -3,22 +3,42 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow">
   <meta name="description" content="Original oil paintings by emerging artists, with a 3D room preview.">
-  <title>Original Works · Oil Paintings</title><link rel="stylesheet" href="styles.css?v=3">
-  <script type="module" src="site.js?v=4"></script>
+  <title>Morrow &amp; Umber · Oil Paintings</title><link rel="stylesheet" href="styles.css?v=6">
+  <script type="module" src="site.js?v=7"></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a><div class="preview-bar">Artwork showcase</div>
-  <header class="site-header"><div class="shell header-inner"><a class="wordmark" href="index.html">Original Works</a><nav aria-label="Main navigation"><a href="collection.html">Shop art</a><a href="walk.html">Room preview</a><a href="#faq">FAQ</a><a href="account.html">My profile</a></nav></div></header>
+  <a class="skip-link" href="#main">Skip to content</a><div class="preview-bar">Artwork showcase · Ordering preview</div>
+  <header class="site-header"><div class="shell header-inner"><a class="wordmark" href="index.html">Morrow &amp; Umber</a><nav aria-label="Main navigation"><a href="collection.html">Shop art</a><a href="walk.html">Room preview</a><a href="#faq">FAQ</a><a href="account.html">My profile</a></nav><a class="cart-nav" href="cart.html">Cart <span data-cart-count>0</span></a></div></header>
   <main id="main">
     <section class="hero" aria-labelledby="hero-title"><img class="hero-image" src="assets/scene-sunlit-dining.jpg" alt="Styling concept showing a floral painting in a sunlit dining room" width="1312" height="1199"><div class="hero-shade"></div><div class="shell hero-inner"><div class="hero-card"><p class="eyebrow">ORIGINAL PAINTINGS</p><h1 id="hero-title">A little more room<br>for wonder.</h1><p>See how original paintings sit in different rooms, in different light, or on your own wall.</p><a class="button button-dark" href="walk.html">Walk through the home</a></div></div><p class="image-note">Styling visualization. Check the artwork page for framing details.</p></section>
     <section id="rooms" class="shell section mood-section" aria-labelledby="mood-title"><div class="section-intro"><p class="eyebrow">START WITH A FEELING</p><h2 id="mood-title">Let a room lead you to the art.</h2><p>Think about the light, the pace, and the feeling you want to return to. Explore the collection by subject or place a painting in a room.</p></div><div class="mood-grid">
       <a class="mood-card" href="product.html?id=flowers-fruit"><img src="assets/scene-sunlit-dining.jpg" alt="Sunlit dining room styling concept with a floral still life" width="1312" height="1199" loading="lazy"><span class="mood-copy"><small>FOR SUNLIT CORNERS</small><strong>Color with warmth</strong><span>View Flowers and Fruit</span></span></a>
       <a class="mood-card" href="collection.html?category=floral"><img src="assets/scene-quiet-green.jpg" alt="Botanical oil painting shown in a light frame on a white wall" width="1409" height="1117" loading="lazy"><span class="mood-copy"><small>FOR QUIET SPACES</small><strong>A softer green</strong><span>Explore florals &amp; botanicals</span></span></a>
-      <a class="mood-card" href="walk.html?light=evening"><img src="assets/interiors/living-p0-evening.jpg" alt="Living room in warm evening light" loading="lazy"><span class="mood-copy"><small>FOR EVENING LIGHT</small><strong>A place to pause</strong><span>Walk through at dusk</span></span></a>
-    </div><p class="concept-note">Room images are styling concepts from the supplied materials. Final listings will distinguish real item photos from styled scenes.</p></section>
+      <a class="mood-card style-card" href="#browse-art"><img src="assets/paintings/roses-in-the-shade-card.jpg" alt="White roses against a dark background in an original oil painting" loading="lazy"><span class="mood-copy"><strong>Browse by Style</strong><span>Explore color, subject &amp; size</span></span></a>
+    </div><p class="concept-note">Styled interiors illustrate how an artwork could look in a room.</p></section>
+    <section id="browse-art" class="shell section home-catalog" aria-labelledby="browse-title">
+      <div class="section-intro"><h2 id="browse-title">Browse by Style</h2></div>
+    <div class="catalog-tools" id="catalog-tools">
+      <div class="catalog-facets">
+        <label>Subject<select id="filter-category"></select></label>
+        <label>Style<select id="filter-style"></select></label>
+        <label>Color<select id="filter-color"></select></label>
+        <label>Size<select id="filter-size"></select></label>
+        <label>Sort by<select id="catalog-sort"></select></label>
+      </div>
+      <div class="catalog-search-row">
+        <label class="catalog-search"><span class="sr-only">Search artworks</span><input type="search" id="collection-search" placeholder="Search artworks"></label>
+        <label class="favorite-filter"><input id="only-favorites" type="checkbox"> Favorites only</label>
+        <button id="clear-filters" class="text-link text-button" type="button">Clear filters</button>
+      </div>
+    </div>
+    <p class="collection-count" id="result-count" role="status"></p>
+    <div id="collection-grid" class="collection-grid"></div>
+    <button id="show-more" class="button button-dark catalog-more" type="button" hidden>Show more work</button>
+    </section>
     <section class="light-section section" aria-labelledby="light-title"><div class="shell light-layout"><div class="light-art"><img src="assets/paintings/green-branch-art.jpg" alt="Green branch oil painting on canvas" width="3784" height="2997" loading="lazy"></div><div class="light-copy"><p class="eyebrow">ART THROUGH THE DAY</p><h2 id="light-title">The same painting.<br>A different hour.</h2><p>Morning sun can bring out a color. Cloudy light lets brushwork settle. A warm lamp turns a familiar wall into a quiet evening corner.</p><p>Our product pages pair each work with room and lighting notes, while keeping the artwork itself true to the real piece.</p><a class="text-link" href="product.html?id=green-branch">See a work up close</a></div></div></section>
     <section id="story" class="shell section story-section" aria-labelledby="story-title"><div><p class="eyebrow">THE PEOPLE BEHIND THE PAINTINGS</p><h2 id="story-title">Every piece begins with an artist.</h2></div><div><p>These original paintings are offered here with the artist’s permission on consignment. We select, photograph, pack, and ship each work.</p><a class="text-link" href="collection.html">Browse their work</a></div></section>
-    <section class="shell section home-selection" aria-labelledby="featured-title"><div class="section-intro"><h2 id="featured-title">Selected originals</h2><p>From a quiet still life to a coastline in motion.</p></div><div id="home-works" class="collection-grid"></div><a class="text-link" href="collection.html">View all original paintings</a></section>
+    <section class="shell section home-selection" aria-labelledby="featured-title"><div class="section-intro"><h2 id="featured-title">From the Studio</h2><p>From a quiet still life to a coastline in motion.</p></div><div id="home-works" class="collection-grid"></div><a class="text-link" href="collection.html">View all original paintings</a></section>
     <section class="service-band" aria-label="Ordering information"><div class="shell service-grid">
       <div><strong>Tracked delivery</strong><p>Tracking is planned for each shipment.</p></div>
       <div><strong>Delivery destinations</strong><p>U.S. service is being confirmed. More destinations will follow.</p></div>
@@ -34,6 +54,6 @@
     </div></section>
     <section class="newsletter shell section" aria-labelledby="newsletter-title"><div><p class="eyebrow">NEWSLETTER</p><h2 id="newsletter-title">A note when something new finds its way here.</h2><p>New originals, artist stories, and ideas for living with art.</p></div><form class="newsletter-form" aria-label="Newsletter preview" onsubmit="return false"><label for="preview-email">Your email</label><div class="input-row"><input id="preview-email" type="email" placeholder="Email address" disabled><button type="button" disabled>Subscribe</button></div><small>Email signup will open when the store is ready.</small></form></section>
   </main>
-  <footer class="site-footer"><div class="shell footer-inner"><div><strong>Original Works</strong><p>Original paintings, offered with the artist’s permission.</p></div><div><a href="collection.html">Shop art</a><a href="#story">Our story</a><a href="account.html">My profile</a></div><div><a href="https://www.etsy.com/shop/TstnByDylan" rel="noopener noreferrer" target="_blank">Etsy shop</a><a href="policies.html">Shipping &amp; returns</a></div></div></footer>
+  <footer class="site-footer"><div class="shell footer-inner"><div><strong>Morrow &amp; Umber</strong><p>Original paintings, offered with the artist’s permission.</p></div><div><a href="collection.html">Shop art</a><a href="#story">Our story</a><a href="account.html">My profile</a></div><div><a href="https://www.etsy.com/shop/DylanOilArt" rel="noopener noreferrer" target="_blank">Etsy shop</a><a href="policies.html">Shipping &amp; returns</a></div></div></footer>
 </body>
 </html>

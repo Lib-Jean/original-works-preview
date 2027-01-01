@@ -1,7 +1,7 @@
 import { categories, escapeText as esc, getProducts, productUrl } from './catalog.js?v=4';
 import { fillFrameOptions, frameFinishes } from './frames.js';
 import { visibility } from './review-store.js?v=2';
-import { favorites, profile, saveProfile, toggleFavorite } from './profile-store.js';
+import { favorites, onFavoritesChange, profile, saveProfile, toggleFavorite } from './profile-store.js?v=2';
 
 const element = (id) => document.getElementById(id);
 const stored = profile();
@@ -67,11 +67,12 @@ try {
     grid.innerHTML = products.filter((p) => saved.includes(p.id) && include(p)).map((p) => `
       <article class="favorite-card"><a href="${productUrl(p.id)}"><img src="${esc(p.thumb)}" alt="" loading="lazy"><strong>${esc(p.title_en)}</strong></a>
       <button type="button" class="text-link text-button" data-remove-favorite="${esc(p.id)}" aria-label="Remove ${esc(p.title_en)} from favorites">Remove</button></article>`).join('')
-      || '<p>Save a painting from its artwork page to find it here.</p>';
+      || '<p>Tap the heart on a painting to save it here.</p>';
   };
   grid.onclick = ({ target }) => {
     const button = target.closest('[data-remove-favorite]');
-    if (button) { toggleFavorite(button.dataset.removeFavorite); render(); }
+    if (button) toggleFavorite(button.dataset.removeFavorite);
   };
+  onFavoritesChange(render);
   render();
 } catch (error) { grid.textContent = error.message; }
